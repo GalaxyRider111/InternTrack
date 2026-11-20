@@ -1,0 +1,219 @@
+.card {
+  background: var(--card);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  position: relative;
+}
+
+.card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: var(--shadow-lg);
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  background: var(--text);
+  color: var(--card);
+  font-weight: 900;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+}
+
+.company {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
+}
+
+.main input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border: var(--border-width) solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  box-shadow: 2px 2px 0px var(--border);
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  margin-top: 3px;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+
+.main input[type="checkbox"]:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px var(--border);
+}
+
+.main input[type="checkbox"]:checked {
+  background: var(--accent-lime);
+}
+
+.main input[type="checkbox"]:checked::after {
+  content: "✔";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 13px;
+  font-weight: 900;
+  color: #121316;
+}
+
+.content {
+  flex: 1;
+}
+
+.title {
+  display: inline-block;
+  margin: 0 0 10px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.title:hover {
+  color: var(--accent-purple);
+  text-decoration: underline;
+}
+
+.matchMeter {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  margin: 10px 0;
+}
+
+.matchLabelRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+.matchScore {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-weight: 900;
+}
+
+.matchBarTrack {
+  height: 8px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.matchBarFill {
+  height: 100%;
+  background: linear-gradient(90deg, #6366f1, #06b6d4);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.meta {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1.5px solid var(--border);
+  gap: 8px;
+}
+
+.statusTag {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  box-shadow: 1.5px 1.5px 0px var(--border);
+}
+
+.statusOpen {
+  background: var(--card-alt);
+  color: var(--text);
+}
+
+.statusApplied {
+  background: var(--accent-lime);
+  color: #121316;
+}
+
+.done {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--card),
+    var(--card) 12px,
+    var(--bg) 12px,
+    var(--bg) 14px
+  );
+  opacity: 0.82;
+}
+
+.done .title {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  color: var(--muted);
+}
+
+.done .matchBarFill {
+  background: var(--muted);
+}
+

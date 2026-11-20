@@ -1,0 +1,13 @@
+{
+  "resource": "internships",
+  "title": "title",
+  "done": "applied",
+  "sample": {
+    "company": "Endava",
+    "demand": "high",
+    "workMode": "remote",
+    "cvMatch": 80,
+    "deadline": "10 days left"
+  }
+}
+

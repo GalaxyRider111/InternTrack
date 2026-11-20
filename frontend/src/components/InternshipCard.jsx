@@ -1,16 +1,20 @@
-// Un singur element din listă, primit prin props.
-const DEMAND_LABELS = { low: "Low", medium: "Medium", high: "High" };
-const WORK_MODE_LABELS = { remote: "Remote", hybrid: "Hybrid", "on-site": "On-site" };
+import { Link } from "react-router-dom";
+import { DEMAND_LABELS, WORK_MODE_LABELS } from "../constants.js";
+import styles from "./InternshipCard.module.css";
 
 export default function InternshipCard({ internship, onToggle, onDelete }) {
   return (
-    <li className={internship.applied ? "item-card done" : "item-card"}>
-      <div className="card-top">
-        <div className="card-brand">
-          <span className="brand-avatar">{internship.company.charAt(0)}</span>
-          <span className="brand-name">{internship.company}</span>
+    <li
+      className={internship.applied ? `${styles.card} ${styles.done}` : styles.card}
+      data-testid="item"
+      data-id={internship.id}
+    >
+      <div className={styles.top}>
+        <div className={styles.brand}>
+          <span className={styles.avatar}>{(internship.company || "?").charAt(0)}</span>
+          <span className={styles.company}>{internship.company || "Unknown company"}</span>
         </div>
-        <div className="card-badges">
+        <div className={styles.badges}>
           <span className={`badge badge-mode badge-mode-${internship.workMode}`}>
             {WORK_MODE_LABELS[internship.workMode]}
           </span>
@@ -20,43 +24,52 @@ export default function InternshipCard({ internship, onToggle, onDelete }) {
         </div>
       </div>
 
-      <label className="item-main">
+      <div className={styles.main}>
         <input
           type="checkbox"
           checked={internship.applied}
           onChange={() => onToggle(internship.id)}
+          aria-label={`Mark ${internship.title}`}
+          data-testid="item-toggle"
         />
-        <div className="item-content">
-          <h3>{internship.title}</h3>
+        <div className={styles.content}>
+          <Link
+            to={`/internships/${internship.id}`}
+            className={styles.title}
+            data-testid="item-link"
+          >
+            {internship.title}
+          </Link>
 
-          <div className="bento-match-meter">
-            <div className="match-label-row">
-              <span className="match-title">🎯 CV Match Score</span>
-              <span className="match-score">{internship.cvMatch}%</span>
+          <div className={styles.matchMeter}>
+            <div className={styles.matchLabelRow}>
+              <span className={styles.matchTitle}>🎯 CV Match Score</span>
+              <span className={styles.matchScore}>{internship.cvMatch}%</span>
             </div>
-            <div className="match-bar-track">
+            <div className={styles.matchBarTrack}>
               <div
-                className="match-bar-fill"
+                className={styles.matchBarFill}
                 style={{ width: `${Math.min(100, Math.max(0, internship.cvMatch))}%` }}
               />
             </div>
           </div>
 
-          <p className="item-meta">
-            {internship.company} &middot; {WORK_MODE_LABELS[internship.workMode]} &middot;{" "}
-            CV match: {internship.cvMatch}% &middot; {internship.deadline}
+          <p className={styles.meta}>
+            {internship.company || "—"} &middot; {WORK_MODE_LABELS[internship.workMode]} &middot;{" "}
+            CV match: {internship.cvMatch}% &middot; {internship.deadline || "No deadline"}
           </p>
         </div>
-      </label>
+      </div>
 
-      <div className="card-actions">
-        <span className={`status-tag ${internship.applied ? "status-applied" : "status-open"}`}>
-          {internship.applied ? "✓ Applied" : `⏳ ${internship.deadline}`}
+      <div className={styles.actions}>
+        <span className={`${styles.statusTag} ${internship.applied ? styles.statusApplied : styles.statusOpen}`}>
+          {internship.applied ? "✓ Applied" : `⏳ ${internship.deadline || "Open"}`}
         </span>
         <button
           className="btn-danger"
           onClick={() => onDelete(internship.id)}
           aria-label={`Delete ${internship.title}`}
+          data-testid="item-delete"
         >
           Delete
         </button>

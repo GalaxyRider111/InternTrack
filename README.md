@@ -24,20 +24,24 @@ Sample data used across all stages:
 
 ## How to run
 
+The app needs two terminals, both in `frontend/`:
+
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run api   # terminal 1, http://localhost:3001
+npm run dev   # terminal 2, http://localhost:5173
 ```
 
 Then open the address printed in the terminal (http://localhost:5173).
+The API address can be changed with `VITE_API_URL` (see `frontend/.env.example`).
 
 ## AI usage
 
 | Tool | Used for |
 | :--- | :--- |
 | Gemini | Brainstorming project theme, defining data model, generating initial README structure, and suggesting HTML/CSS patterns |
-| Antigravity (Claude / Gemini) | Implementing Stage 1 (mockup), Stage 2 data logic (internships.js), Stage 3 (Vite + React project in frontend/), Stage 4 (components rendered from data), and Stage 5 (local state, event handlers, theme switcher) |
+| Antigravity (Claude / Gemini) | Implementing Stage 1 (mockup), Stage 2 data logic (internships.js), Stage 3 (Vite + React project in frontend/), Stage 4 (components rendered from data), Stage 5 (local state, event handlers, theme switcher), Stage 6 (json-server API, `api.js`, loading / error states in `useEffect`), Stage 7 (controlled form with validation, POST / PATCH / DELETE through a shared `request`, `tw.json`, `data-testid`), and Stage 8 (React Router multi-page navigation, `Layout`, `InternshipDetailPage`, `AboutPage`, `NotFoundPage`, CSS Modules, `constants.js`) |
 
 Details per stage: see the `ai-log/` folder.
 
@@ -63,6 +67,34 @@ and the counters in the header follow automatically. A button in the
 header switches between light and dark mode. Changes are lost on refresh,
 which is what stage 6 and stage 10 fix.
 
+## Stage 6: data from a mock API
+
+The list is served by json-server from `frontend/db.json` (resource `internships`,
+route `/internships`). The app fetches it on load and shows a loading state and an
+error state. All HTTP requests live in `frontend/src/api.js`.
+
+    npm run api   # terminal 1, http://localhost:3001
+    npm run dev   # terminal 2, http://localhost:5173
+
+Toggling and deleting are still local and are lost on refresh; they are saved
+on the server in stage 7.
+
+## Stage 7: form and validation
+
+Opportunities can be added from the page. The form (`InternshipForm`) is
+controlled and validated (required title, max 100 characters, CV match a whole
+number between 0 and 100), and every change (add, toggle, delete) goes to the
+API before it shows up in the list, so all changes survive a refresh.
+`tw.json` and the `data-testid` attributes prepare the app for automatic checking.
+
+## Stage 8: routing and detail page
+
+Four routes behind React Router (`BrowserRouter` in `main.jsx`, `Routes` in `App.jsx`)
+sharing a common `Layout` (`Header`, `NavLink`, `Outlet`, `Footer`): the opportunities list
+and form (`/`), a detail page per item (`/internships/:id`), an about page (`/about`),
+and a 404 page (`*`). Component styles moved from `App.css` to CSS Modules
+(`*.module.css`), leaving only global variables and shared utility classes in `index.css`.
+
 ## Status
 
 - [x] Stage 1: static mockup
@@ -70,7 +102,10 @@ which is what stage 6 and stage 10 fix.
 - [x] Stage 3: Vite and React project
 - [x] Stage 4: components rendered from data
 - [x] Stage 5: local state and events
-- [ ] Stage 6: loading data from a mock API
+- [x] Stage 6: data from a mock API
+- [x] Stage 7: form and validation
+- [x] Stage 8: routing and detail page
+- [ ] Stage 9: own backend with Express
 
 ## Verification Checklist (Stage 1)
 
@@ -133,3 +168,41 @@ which is what stage 6 and stage 10 fix.
 | S5-R6 | light / dark toggle: state + data-theme on html | [App.jsx#L32-L36](https://github.com/GalaxyRider111/InternTrack/blob/8967c61dce4dabcceecf0f9f7e83ae24653fb67c/frontend/src/App.jsx#L32-L36), [App.css#L267-L300](https://github.com/GalaxyRider111/InternTrack/blob/8967c61dce4dabcceecf0f9f7e83ae24653fb67c/frontend/src/App.css#L267-L300) | click the button, both system themes |
 | S5-R7 | no console warnings; README + AI log | [README.md](README.md), [ai-log/etapa-05.md](ai-log/etapa-05.md) | F12, Console |
 | S5-R8 | commit "Stage 5" pushed | [8967c61](https://github.com/GalaxyRider111/InternTrack/commit/8967c61dce4dabcceecf0f9f7e83ae24653fb67c) | commit history |
+
+## Verification Checklist (Stage 6)
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S6-R1 | npm run api starts, route shows JSON | [package.json#L11](frontend/package.json), [db.json](frontend/db.json) | open http://localhost:3001/internships |
+| S6-R2 | data no longer in React code | [App.jsx#L10](frontend/src/App.jsx) (`useState([])`) | read |
+| S6-R3 | loading message while waiting | [App.jsx#L110](frontend/src/App.jsx) | `npx json-server --watch db.json --port 3001 --delay 4000` |
+| S6-R4 | error message when API is down | [App.jsx#L111-L115](frontend/src/App.jsx) | stop npm run api, refresh |
+| S6-R5 | fetch only in api.js, URL from env | [api.js#L2-L10](frontend/src/api.js), [.env.example](frontend/.env.example) | search for fetch |
+| S6-R6 | README Stage 6 section + AI log | [README.md](README.md), [ai-log/etapa-06.md](ai-log/etapa-06.md) | read |
+| S6-R7 | commit "Stage 6" pushed | link to the commit (after push) | commit history |
+
+## Verification Checklist (Stage 7)
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S7-R1 | controlled form: value + onChange on every field | [InternshipForm.jsx#L81-L162](frontend/src/components/InternshipForm.jsx) | read |
+| S7-R2 | empty title shows an error, nothing is sent | [InternshipForm.jsx#L28-L39](frontend/src/components/InternshipForm.jsx) (validate) | submit empty, watch Network |
+| S7-R3 | added item shows in the list and survives refresh | [App.jsx#L39-L42](frontend/src/App.jsx) (handleAdd), [api.js#L21-L23](frontend/src/api.js) | add, refresh |
+| S7-R4 | toggle and delete survive refresh | [App.jsx#L44-L61](frontend/src/App.jsx) | toggle/delete, refresh |
+| S7-R5 | button disabled while sending, form cleared only on success | [InternshipForm.jsx#L50-L78](frontend/src/components/InternshipForm.jsx) | `--delay 3000`; stop API and submit |
+| S7-R6 | tw.json and the data-testid attributes | [tw.json](tw.json), [InternshipCard.jsx](frontend/src/components/InternshipCard.jsx) | querySelectorAll in the console |
+| S7-R7 | README Stage 7 section + AI log | [README.md](README.md), [ai-log/etapa-07.md](ai-log/etapa-07.md) | read |
+| S7-R8 | commit "Stage 7" pushed | link to the commit (after push) | commit history |
+
+## Verification Checklist (Stage 8)
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S8-R1 | header navigation changes page without reload | [App.jsx](frontend/src/App.jsx), [Layout.jsx#L32-L40](frontend/src/components/Layout.jsx) | click links, watch Network |
+| S8-R2 | click on an item opens its detail page | [InternshipCard.jsx#L36-L42](frontend/src/components/InternshipCard.jsx), [InternshipDetailPage.jsx](frontend/src/pages/InternshipDetailPage.jsx) | click a title |
+| S8-R3 | refresh on the detail URL works; missing id shows an error | [InternshipDetailPage.jsx#L13-L48](frontend/src/pages/InternshipDetailPage.jsx) | refresh /internships/1, open /internships/999 |
+| S8-R4 | unknown URL shows the app 404 page | [App.jsx#L16](frontend/src/App.jsx) (`path="*"`), [NotFoundPage.jsx](frontend/src/pages/NotFoundPage.jsx) | open /ceva |
+| S8-R5 | each component has its `.module.css`; `index.css` only shared styles | `frontend/src/components`, `frontend/src/pages`, [index.css](frontend/src/index.css) | read |
+| S8-R6 | `data-testid` attributes from tables 7.3 and 8.2; detail route `/<resource>/:id` | [Layout.jsx](frontend/src/components/Layout.jsx), [InternshipCard.jsx](frontend/src/components/InternshipCard.jsx), [InternshipDetailPage.jsx](frontend/src/pages/InternshipDetailPage.jsx), [NotFoundPage.jsx](frontend/src/pages/NotFoundPage.jsx) | querySelector in the console |
+| S8-R7 | README Stage 8 section + AI log | [README.md](README.md), [ai-log/etapa-08.md](ai-log/etapa-08.md) | read |
+| S8-R8 | commit "Stage 8" pushed | link to the commit (after push) | commit history |
