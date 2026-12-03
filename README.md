@@ -24,24 +24,22 @@ Sample data used across all stages:
 
 ## How to run
 
-The app needs two terminals, both in `frontend/`:
+The app needs two terminals, one in `backend/` and one in `frontend/`:
 
 ```bash
-cd frontend
-npm install
-npm run api   # terminal 1, http://localhost:3001
-npm run dev   # terminal 2, http://localhost:5173
+cd backend && npm install && npm run dev    # terminal 1, port 3001
+cd frontend && npm install && npm run dev   # terminal 2, port 5173
 ```
 
 Then open the address printed in the terminal (http://localhost:5173).
-The API address can be changed with `VITE_API_URL` (see `frontend/.env.example`).
+Environment variables are documented in `backend/.env.example` (`PORT`, `CORS_ORIGIN`) and `frontend/.env.example` (`VITE_API_URL`).
 
 ## AI usage
 
 | Tool | Used for |
 | :--- | :--- |
 | Gemini | Brainstorming project theme, defining data model, generating initial README structure, and suggesting HTML/CSS patterns |
-| Antigravity (Claude / Gemini) | Implementing Stage 1 (mockup), Stage 2 data logic (internships.js), Stage 3 (Vite + React project in frontend/), Stage 4 (components rendered from data), Stage 5 (local state, event handlers, theme switcher), Stage 6 (json-server API, `api.js`, loading / error states in `useEffect`), Stage 7 (controlled form with validation, POST / PATCH / DELETE through a shared `request`, `tw.json`, `data-testid`), and Stage 8 (React Router multi-page navigation, `Layout`, `InternshipDetailPage`, `AboutPage`, `NotFoundPage`, CSS Modules, `constants.js`) |
+| Antigravity (Claude / Gemini) | Implementing Stage 1 (mockup), Stage 2 data logic (internships.js), Stage 3 (Vite + React project in frontend/), Stage 4 (components rendered from data), Stage 5 (local state, event handlers, theme switcher), Stage 6 (json-server API, `api.js`, loading / error states in `useEffect`), Stage 7 (controlled form with validation, POST / PATCH / DELETE through a shared `request`, `tw.json`, `data-testid`), Stage 8 (React Router multi-page navigation, `Layout`, `InternshipDetailPage`, `AboutPage`, `NotFoundPage`, CSS Modules, `constants.js`), and Stage 9 (Express 5 backend in `backend/`, REST routes, server-side validation, CORS, removing `json-server`, updating `api.js` and documentation) |
 
 Details per stage: see the `ai-log/` folder.
 
@@ -95,6 +93,24 @@ and form (`/`), a detail page per item (`/internships/:id`), an about page (`/ab
 and a 404 page (`*`). Component styles moved from `App.css` to CSS Modules
 (`*.module.css`), leaving only global variables and shared utility classes in `index.css`.
 
+## Stage 9: own backend
+
+`json-server` is gone. The API is an Express 5 server in `backend/`, with REST
+routes (`/internships`, `/health`), server-side validation (`backend/src/validation.js`),
+centralized error handling, and CORS. Data is still kept in memory and resets on restart.
+
+Quick test with `curl` (with the backend running on port 3001):
+
+```bash
+curl -s -w ' -> %{http_code}\n' http://localhost:3001/health
+curl -s -w ' -> %{http_code}\n' http://localhost:3001/internships
+curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/internships -H "Content-Type: application/json" -d '{"title":"From curl","demand":"high"}'
+curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/internships -H "Content-Type: application/json" -d '{"title":""}'
+curl -s -w ' -> %{http_code}\n' http://localhost:3001/internships/999
+curl -s -w ' -> %{http_code}\n' -X PATCH http://localhost:3001/internships/4 -H "Content-Type: application/json" -d '{"applied":true}'
+curl -s -w ' -> %{http_code}\n' -X DELETE http://localhost:3001/internships/4
+```
+
 ## Status
 
 - [x] Stage 1: static mockup
@@ -105,7 +121,8 @@ and a 404 page (`*`). Component styles moved from `App.css` to CSS Modules
 - [x] Stage 6: data from a mock API
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
-- [ ] Stage 9: own backend with Express
+- [x] Stage 9: own backend with Express
+- [ ] Stage 10: MariaDB and full CRUD
 
 ## Verification Checklist (Stage 1)
 
@@ -206,3 +223,15 @@ and a 404 page (`*`). Component styles moved from `App.css` to CSS Modules
 | S8-R6 | `data-testid` attributes from tables 7.3 and 8.2; detail route `/<resource>/:id` | [Layout.jsx](frontend/src/components/Layout.jsx), [InternshipCard.jsx](frontend/src/components/InternshipCard.jsx), [InternshipDetailPage.jsx](frontend/src/pages/InternshipDetailPage.jsx), [NotFoundPage.jsx](frontend/src/pages/NotFoundPage.jsx) | querySelector in the console |
 | S8-R7 | README Stage 8 section + AI log | [README.md](README.md), [ai-log/etapa-08.md](ai-log/etapa-08.md) | read |
 | S8-R8 | commit "Stage 8" pushed | link to the commit (after push) | commit history |
+
+## Verification Checklist (Stage 9)
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S9-R1 | npm run dev in backend/ starts the API on 3001 | [backend/package.json](backend/package.json), [server.js](backend/src/server.js) | run it, open /health |
+| S9-R2 | all five routes answer with the right codes | [routes/internships.js#L26-L62](backend/src/routes/internships.js) | curl commands from README |
+| S9-R3 | invalid data returns 400 with a clear message | [validation.js#L5-L85](backend/src/validation.js) | POST with empty title |
+| S9-R4 | React app works with json-server removed | [frontend/package.json](frontend/package.json), [api.js#L8-L11](frontend/src/api.js) | stop everything but backend |
+| S9-R5 | no CORS errors in the browser console | [app.js#L7](backend/src/app.js) (cors) | open console |
+| S9-R6 | README Stage 9 section + AI log | [README.md](README.md), [ai-log/etapa-09.md](ai-log/etapa-09.md) | read |
+| S9-R7 | commit "Stage 9" pushed | link to the commit (after push) | commit history |

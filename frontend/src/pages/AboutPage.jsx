@@ -11,7 +11,11 @@ export default function AboutPage() {
         CV match percentages, and monitor application statuses across different industries.
       </p>
       <p>
-        Stack: React, Vite, React Router, CSS Modules, json-server, Node.js.
+        The frontend communicates with a custom Node.js and Express 5 REST API featuring
+        server-side validation, centralized error handling, and CORS protection.
+      </p>
+      <p>
+        Stack: React, Vite, React Router, CSS Modules, Node.js, Express 5, CORS.
       </p>
     </section>
   );

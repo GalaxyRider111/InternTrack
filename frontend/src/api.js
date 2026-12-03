@@ -1,16 +1,14 @@
-// All HTTP requests live here; components never call fetch directly.
 export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
-// Shared helper: sends JSON and throws if the response is not 2xx
 async function request(path, options = {}) {
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: { "Content-Type": "application/json", ...options.headers },
   });
   if (!res.ok) {
-    throw new Error(`Server error: ${res.status}`);
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error || `Server error: ${res.status}`);
   }
-  // 204 No Content has no body
   return res.status === 204 ? null : res.json();
 }
 
