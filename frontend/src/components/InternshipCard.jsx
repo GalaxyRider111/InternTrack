@@ -21,6 +21,9 @@ export default function InternshipCard({ internship, onToggle, onDelete }) {
           <span className={`badge badge-${internship.demand}`}>
             {DEMAND_LABELS[internship.demand]} demand
           </span>
+          {internship.category_name && (
+            <span className={styles.category}>{internship.category_name}</span>
+          )}
         </div>
       </div>
 

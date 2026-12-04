@@ -1,63 +1,110 @@
 import { Router } from "express";
+import { pool } from "../db.js";
 import { parseId, validateInternship } from "../validation.js";
 
 const router = Router();
 
-let internships = [
-  { id: 1, title: "Junior Frontend Developer", applied: false, demand: "high", company: "Bitdefender", workMode: "hybrid", cvMatch: 88, deadline: "5 days left" },
-  { id: 2, title: "CNC Machine Operator Intern", applied: true, demand: "medium", company: "Bosch", workMode: "on-site", cvMatch: 62, deadline: "Expired" },
-  { id: 3, title: "Legal Assistant Intern", applied: false, demand: "low", company: "CMS Law", workMode: "on-site", cvMatch: 74, deadline: "12 days left" },
-];
-let nextId = 4;
+const DEMO_USER_ID = 1;
 
-function findIndex(req, res) {
+const SELECT_INTERNSHIP = `
+  SELECT i.id, i.title, i.applied, i.demand, i.company, i.workMode, i.cvMatch, i.deadline,
+         i.category_id, c.name AS category_name, i.created_at
+  FROM internships i
+  LEFT JOIN categories c ON c.id = i.category_id
+`;
+
+function mapInternship(row) {
+  return { ...row, applied: Boolean(row.applied) };
+}
+
+async function getInternship(id, userId) {
+  const [rows] = await pool.query(
+    `${SELECT_INTERNSHIP} WHERE i.id = ? AND i.user_id = ?`,
+    [id, userId]
+  );
+  return rows.length ? mapInternship(rows[0]) : null;
+}
+
+async function loadInternship(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
     res.status(400).json({ error: "Invalid id" });
-    return -1;
+    return null;
   }
-  const index = internships.findIndex((item) => item.id === id);
-  if (index === -1) {
+  const internship = await getInternship(id, DEMO_USER_ID);
+  if (!internship) {
     res.status(404).json({ error: "Internship not found" });
+    return null;
   }
-  return index;
+  return internship;
 }
 
-router.get("/", (req, res) => {
-  res.json(internships);
+router.get("/", async (req, res) => {
+  const [rows] = await pool.query(
+    `${SELECT_INTERNSHIP} WHERE i.user_id = ? ORDER BY i.applied ASC, i.created_at DESC, i.id DESC`,
+    [DEMO_USER_ID]
+  );
+  res.json(rows.map(mapInternship));
 });
 
-router.get("/:id", (req, res) => {
-  const index = findIndex(req, res);
-  if (index === -1) return;
-  res.json(internships[index]);
+router.get("/:id", async (req, res) => {
+  const internship = await loadInternship(req, res);
+  if (internship) res.json(internship);
 });
 
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { errors, data } = validateInternship(req.body ?? {});
   if (errors.length > 0) {
     return res.status(400).json({ error: errors.join("; ") });
   }
-  const internship = { id: nextId++, ...data };
-  internships.push(internship);
-  res.status(201).json(internship);
+  const [result] = await pool.query(
+    `INSERT INTO internships (user_id, category_id, title, applied, demand, company, workMode, cvMatch, deadline)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      DEMO_USER_ID,
+      data.category_id,
+      data.title,
+      data.applied,
+      data.demand,
+      data.company,
+      data.workMode,
+      data.cvMatch,
+      data.deadline,
+    ]
+  );
+  res.status(201).json(await getInternship(result.insertId, DEMO_USER_ID));
 });
 
-router.patch("/:id", (req, res) => {
-  const index = findIndex(req, res);
-  if (index === -1) return;
+router.patch("/:id", async (req, res) => {
+  const internship = await loadInternship(req, res);
+  if (!internship) return;
+
   const { errors, data } = validateInternship(req.body ?? {}, { partial: true });
   if (errors.length > 0) {
     return res.status(400).json({ error: errors.join("; ") });
   }
-  internships[index] = { ...internships[index], ...data };
-  res.json(internships[index]);
+
+  const columns = Object.keys(data);
+  if (columns.length === 0) {
+    return res.status(400).json({ error: "Nothing to update" });
+  }
+
+  const set = columns.map((col) => `${col} = ?`).join(", ");
+  await pool.query(
+    `UPDATE internships SET ${set} WHERE id = ? AND user_id = ?`,
+    [...columns.map((col) => data[col]), internship.id, DEMO_USER_ID]
+  );
+  res.json(await getInternship(internship.id, DEMO_USER_ID));
 });
 
-router.delete("/:id", (req, res) => {
-  const index = findIndex(req, res);
-  if (index === -1) return;
-  internships.splice(index, 1);
+router.delete("/:id", async (req, res) => {
+  const internship = await loadInternship(req, res);
+  if (!internship) return;
+
+  await pool.query("DELETE FROM internships WHERE id = ? AND user_id = ?", [
+    internship.id,
+    DEMO_USER_ID,
+  ]);
   res.status(204).end();
 });
 

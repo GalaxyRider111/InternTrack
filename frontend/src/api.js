@@ -34,3 +34,7 @@ export function updateInternship(id, changes) {
 export function deleteInternship(id) {
   return request(`/internships/${id}`, { method: "DELETE" });
 }
+
+export function fetchCategories() {
+  return request("/categories");
+}

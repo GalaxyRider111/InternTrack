@@ -81,6 +81,15 @@ export function validateInternship(body, { partial = false } = {}) {
     data.deadline = "";
   }
 
+  if (!partial || input.category_id !== undefined) {
+    const categoryId = input.category_id ?? null;
+    if (categoryId !== null && (!Number.isInteger(categoryId) || categoryId <= 0)) {
+      errors.push("category_id must be a valid id or null");
+    } else {
+      data.category_id = categoryId;
+    }
+  }
+
   return { errors, data };
 }
 

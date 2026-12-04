@@ -60,3 +60,19 @@
   border-color: var(--border);
 }
 
+
+/* Stage 10: inline checkbox row when editing */
+.form .checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  accent-color: var(--accent-purple);
+  cursor: pointer;
+}

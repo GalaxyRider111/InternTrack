@@ -217,3 +217,16 @@
   background: var(--muted);
 }
 
+
+/* Stage 10: category pill next to demand badge */
+.category {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  background: var(--tile-stat1-bg);
+  color: var(--text);
+  box-shadow: 1.5px 1.5px 0px var(--border);
+}

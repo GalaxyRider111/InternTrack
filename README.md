@@ -24,22 +24,35 @@ Sample data used across all stages:
 
 ## How to run
 
-The app needs two terminals, one in `backend/` and one in `frontend/`:
+The app uses MariaDB in Docker Compose, an Express backend, and a Vite + React frontend:
 
 ```bash
-cd backend && npm install && npm run dev    # terminal 1, port 3001
-cd frontend && npm install && npm run dev   # terminal 2, port 5173
+# 1. Start MariaDB (root folder)
+cp .env.example .env
+docker compose up -d
+
+# 2. Start the Express backend (terminal 1, port 3001)
+cd backend
+cp .env.example .env
+npm install
+npm run dev
+
+# 3. Start the React frontend (terminal 2, port 5173)
+cd frontend
+npm install
+npm run dev
 ```
 
 Then open the address printed in the terminal (http://localhost:5173).
-Environment variables are documented in `backend/.env.example` (`PORT`, `CORS_ORIGIN`) and `frontend/.env.example` (`VITE_API_URL`).
+Make sure `DB_USER`, `DB_PASSWORD`, `DB_NAME`, and `DB_PORT` match between root `.env` and `backend/.env`.
+To reset the database back to the seed data in `database/schema.sql`, run `docker compose down -v && docker compose up -d`.
 
 ## AI usage
 
 | Tool | Used for |
 | :--- | :--- |
 | Gemini | Brainstorming project theme, defining data model, generating initial README structure, and suggesting HTML/CSS patterns |
-| Antigravity (Claude / Gemini) | Implementing Stage 1 (mockup), Stage 2 data logic (internships.js), Stage 3 (Vite + React project in frontend/), Stage 4 (components rendered from data), Stage 5 (local state, event handlers, theme switcher), Stage 6 (json-server API, `api.js`, loading / error states in `useEffect`), Stage 7 (controlled form with validation, POST / PATCH / DELETE through a shared `request`, `tw.json`, `data-testid`), Stage 8 (React Router multi-page navigation, `Layout`, `InternshipDetailPage`, `AboutPage`, `NotFoundPage`, CSS Modules, `constants.js`), and Stage 9 (Express 5 backend in `backend/`, REST routes, server-side validation, CORS, removing `json-server`, updating `api.js` and documentation) |
+| Antigravity (Claude / Gemini) | Implementing Stage 1 (mockup), Stage 2 data logic (internships.js), Stage 3 (Vite + React project in frontend/), Stage 4 (components rendered from data), Stage 5 (local state, event handlers, theme switcher), Stage 6 (json-server API, `api.js`, loading / error states in `useEffect`), Stage 7 (controlled form with validation, POST / PATCH / DELETE through a shared `request`, `tw.json`, `data-testid`), Stage 8 (React Router multi-page navigation, `Layout`, `InternshipDetailPage`, `AboutPage`, `NotFoundPage`, CSS Modules, `constants.js`), Stage 9 (Express 5 backend in `backend/`, REST routes, server-side validation, CORS, removing `json-server`, updating `api.js` and documentation), and Stage 10 (MariaDB in Docker Compose, `database/schema.sql`, `mysql2` connection pool, parameterized SQL with `LEFT JOIN`, `/categories`, reusable `InternshipForm` for editing on the detail page, `AboutPage`, `README.md`, and Stage 10 log) |
 
 Details per stage: see the `ai-log/` folder.
 
@@ -111,6 +124,18 @@ curl -s -w ' -> %{http_code}\n' -X PATCH http://localhost:3001/internships/4 -H 
 curl -s -w ' -> %{http_code}\n' -X DELETE http://localhost:3001/internships/4
 ```
 
+## Stage 10: MariaDB and full CRUD
+
+MariaDB 11.4 runs in Docker Compose. Data lives in three tables (`users`, `categories`,
+`internships`) with primary and foreign keys, parameterized SQL queries via `mysql2`,
+and a `LEFT JOIN` that brings `category_name` with every opportunity. Full CRUD
+(including editing and deleting with confirmation) is available from the detail page.
+
+```bash
+cp .env.example .env
+docker compose up -d
+```
+
 ## Status
 
 - [x] Stage 1: static mockup
@@ -122,7 +147,8 @@ curl -s -w ' -> %{http_code}\n' -X DELETE http://localhost:3001/internships/4
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
-- [ ] Stage 10: MariaDB and full CRUD
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
 
 ## Verification Checklist (Stage 1)
 
@@ -235,3 +261,17 @@ curl -s -w ' -> %{http_code}\n' -X DELETE http://localhost:3001/internships/4
 | S9-R5 | no CORS errors in the browser console | [app.js#L7](backend/src/app.js) (cors) | open console |
 | S9-R6 | README Stage 9 section + AI log | [README.md](README.md), [ai-log/etapa-09.md](ai-log/etapa-09.md) | read |
 | S9-R7 | commit "Stage 9" pushed | link to the commit (after push) | commit history |
+
+## Verification Checklist (Stage 10)
+
+| ID | Requirement | Where (permalink) | How to check |
+| :--- | :--- | :--- | :--- |
+| S10-R1 | three tables with primary and foreign keys | [database/schema.sql#L16-L46](database/schema.sql) | read |
+| S10-R2 | data survives server and container restart | [docker-compose.yml](docker-compose.yml) (volume) | restart, refresh |
+| S10-R3 | list shows the category name via JOIN | [routes/internships.js#L9-L14](backend/src/routes/internships.js) (`SELECT_INTERNSHIP`) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | [InternshipDetailPage.jsx#L43-L57](frontend/src/pages/InternshipDetailPage.jsx) | try each |
+| S10-R5 | no SQL built from client values | [routes/internships.js](backend/src/routes/internships.js) (all queries use `?`) | search for `${` in queries |
+| S10-R6 | `.env` not on GitHub, app user is not root | [.gitignore](.gitignore), [backend/.env.example](backend/.env.example) | repo file list |
+| S10-R7 | `compose up` starts the DB, `down -v` resets it | [docker-compose.yml](docker-compose.yml) | run both |
+| S10-R8 | README Stage 10 section + AI log | [README.md](README.md), [ai-log/etapa-10.md](ai-log/etapa-10.md) | read |
+| S10-R9 | commit "Stage 10" pushed | link to the commit (after push) | commit history |

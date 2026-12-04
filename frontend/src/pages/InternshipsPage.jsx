@@ -4,6 +4,7 @@ import InternshipForm from "../components/InternshipForm.jsx";
 import {
   createInternship,
   deleteInternship,
+  fetchCategories,
   fetchInternships,
   updateInternship,
 } from "../api.js";
@@ -11,6 +12,7 @@ import styles from "./InternshipsPage.module.css";
 
 export default function InternshipsPage() {
   const [internships, setInternships] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -18,8 +20,14 @@ export default function InternshipsPage() {
     let ignore = false;
     async function load() {
       try {
-        const data = await fetchInternships();
-        if (!ignore) setInternships(data);
+        const [internshipsData, categoriesData] = await Promise.all([
+          fetchInternships(),
+          fetchCategories(),
+        ]);
+        if (!ignore) {
+          setInternships(internshipsData);
+          setCategories(categoriesData);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -34,7 +42,7 @@ export default function InternshipsPage() {
 
   async function handleAdd(internship) {
     const created = await createInternship(internship);
-    setInternships((prev) => [...prev, created]);
+    setInternships((prev) => [created, ...prev]);
   }
 
   async function handleToggle(id) {
@@ -89,7 +97,7 @@ export default function InternshipsPage() {
               <span className={styles.panelSubtitle}>Saved on the server before it shows up</span>
             </div>
           </div>
-          <InternshipForm onAdd={handleAdd} />
+          <InternshipForm categories={categories} onSubmit={handleAdd} />
         </section>
 
         <section className="panel">
@@ -112,7 +120,7 @@ export default function InternshipsPage() {
           )}
           {error && (
             <p className="error" data-testid="error">
-              Something went wrong: {error}. Is <code>npm run api</code> running?
+              Something went wrong: {error}. Is the backend running?
             </p>
           )}
           {!loading && (
@@ -127,4 +135,3 @@ export default function InternshipsPage() {
     </div>
   );
 }
-
